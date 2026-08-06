@@ -6,6 +6,7 @@
     <title data-i18n="title.home">BharatBhraman</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta name="google-site-verification" content="ZNrt680G8zwV6ZyZmQNdtTLMhnaJPzttX-XnRXvbsfk"/>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
           rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
@@ -31,10 +32,10 @@
                 <a href="/guides" data-i18n="nav.guides">Local Guides</a>
                 <a href="/chat" data-i18n="nav.assistant">Trip Assistant</a>
                 {% if session.get('is_logged_in') %}
-                <a href="/dashboard" data-i18n="nav.dashboard">Dashboard</a>
-                <a href="#" data-action="logout" style="color: var(--danger);" data-i18n="nav.logout">Logout</a>
+                    <a href="/dashboard" data-i18n="nav.dashboard">Dashboard</a>
+                    <a href="#" data-action="logout" style="color: var(--danger);" data-i18n="nav.logout">Logout</a>
                 {% else %}
-                <a href="/auth" style="font-weight: 700;" data-i18n="nav.login">Login / Register</a>
+                    <a href="/auth" style="font-weight: 700;" data-i18n="nav.login">Login / Register</a>
                 {% endif %}
             </div>
             <div class="nav-actions">
@@ -68,10 +69,14 @@
                         or manual mode when you want to choose each segment yourself.
                     </p>
                     <div class="hero-highlights">
-                        <div class="highlight-pill"><i class="ri-flight-takeoff-line"></i> <span data-i18n="pill.flights">Flights</span></div>
-                        <div class="highlight-pill"><i class="ri-train-line"></i> <span data-i18n="pill.trains">Trains</span></div>
-                        <div class="highlight-pill"><i class="ri-hotel-bed-line"></i> <span data-i18n="pill.hotels">Hotels</span></div>
-                        <div class="highlight-pill"><i class="ri-map-pin-2-line"></i> <span data-i18n="pill.itinerary">AI Itinerary</span></div>
+                        <div class="highlight-pill"><i class="ri-flight-takeoff-line"></i> <span
+                                data-i18n="pill.flights">Flights</span></div>
+                        <div class="highlight-pill"><i class="ri-train-line"></i> <span
+                                data-i18n="pill.trains">Trains</span></div>
+                        <div class="highlight-pill"><i class="ri-hotel-bed-line"></i> <span data-i18n="pill.hotels">Hotels</span>
+                        </div>
+                        <div class="highlight-pill"><i class="ri-map-pin-2-line"></i> <span data-i18n="pill.itinerary">AI Itinerary</span>
+                        </div>
                     </div>
                 </div>
 
@@ -93,9 +98,12 @@
                     </div>
 
                     <div class="mode-switch" role="group" aria-label="Planning mode">
-                        <button class="mode-switch__button is-active" type="button" data-mode="quickpick" aria-pressed="true" data-i18n="mode.quickpicks">Quick Picks
+                        <button class="mode-switch__button is-active" type="button" data-mode="quickpick"
+                                aria-pressed="true" data-i18n="mode.quickpicks">Quick Picks
                         </button>
-                        <button class="mode-switch__button" type="button" data-mode="manual" aria-pressed="false" data-i18n="mode.manual">Manual Mode</button>
+                        <button class="mode-switch__button" type="button" data-mode="manual" aria-pressed="false"
+                                data-i18n="mode.manual">Manual Mode
+                        </button>
                     </div>
 
                     <form id="trip-search-form" class="trip-form">
@@ -111,7 +119,8 @@
                             <label class="field">
                                 <span data-i18n="form.to">To</span>
                                 <input type="text" name="destination" id="destination-input"
-                                       placeholder="Jaipur, Udaipur, Varanasi" data-i18n-placeholder="form.toPlaceholder" autocomplete="off" required>
+                                       placeholder="Jaipur, Udaipur, Varanasi"
+                                       data-i18n-placeholder="form.toPlaceholder" autocomplete="off" required>
                                 <div class="typeahead" id="destination-suggestions"></div>
                             </label>
 
@@ -158,7 +167,8 @@
                             <span class="trip-loader__icon"><i class="ri-hotel-line"></i></span>
                             <span class="trip-loader__icon"><i class="ri-sparkling-2-line"></i></span>
                         </div>
-                        <p id="status-message" data-i18n="status.resolving">Resolving cities, airports, and live travel options.</p>
+                        <p id="status-message" data-i18n="status.resolving">Resolving cities, airports, and live travel
+                            options.</p>
                     </div>
                 </section>
             </div>
@@ -176,7 +186,8 @@
                     <div class="destination-card__body">
                         <p data-i18n="dest.mumbai">Mumbai</p>
                         <h3 data-i18n="dest.mumbaiDesc">Food, coastlines, and late-night city energy</h3>
-                        <button type="button" class="ghost-button" data-fill-destination="Mumbai" data-i18n="card.useDestination">Use as destination
+                        <button type="button" class="ghost-button" data-fill-destination="Mumbai"
+                                data-i18n="card.useDestination">Use as destination
                         </button>
                     </div>
                 </article>
@@ -186,7 +197,8 @@
                     <div class="destination-card__body">
                         <p data-i18n="dest.kerala">Kerala</p>
                         <h3 data-i18n="dest.keralaDesc">Backwaters, slow routes, and comfort-first escapes</h3>
-                        <button type="button" class="ghost-button" data-fill-destination="Kerala" data-i18n="card.useDestination">Use as destination
+                        <button type="button" class="ghost-button" data-fill-destination="Kerala"
+                                data-i18n="card.useDestination">Use as destination
                         </button>
                     </div>
                 </article>
@@ -196,7 +208,8 @@
                     <div class="destination-card__body">
                         <p data-i18n="dest.jaipur">Jaipur</p>
                         <h3 data-i18n="dest.jaipurDesc">Historic forts, city bazaars, and weekend planning</h3>
-                        <button type="button" class="ghost-button" data-fill-destination="Jaipur" data-i18n="card.useDestination">Use as destination
+                        <button type="button" class="ghost-button" data-fill-destination="Jaipur"
+                                data-i18n="card.useDestination">Use as destination
                         </button>
                     </div>
                 </article>
@@ -206,7 +219,8 @@
                     <div class="destination-card__body">
                         <p data-i18n="dest.agra">Agra</p>
                         <h3 data-i18n="dest.agraDesc">Classic itinerary building with rail-friendly travel</h3>
-                        <button type="button" class="ghost-button" data-fill-destination="Agra" data-i18n="card.useDestination">Use as destination
+                        <button type="button" class="ghost-button" data-fill-destination="Agra"
+                                data-i18n="card.useDestination">Use as destination
                         </button>
                     </div>
                 </article>
@@ -222,18 +236,21 @@
                 <article class="insight-card">
                     <span>01</span>
                     <h3 data-i18n="insight.quickTitle">Quick Picks</h3>
-                    <p data-i18n="insight.quickText">Best for instant bundling. We compare flights, trains, hotels, and onward routes for
+                    <p data-i18n="insight.quickText">Best for instant bundling. We compare flights, trains, hotels, and
+                        onward routes for
                         you.</p>
                 </article>
                 <article class="insight-card">
                     <span>02</span>
                     <h3 data-i18n="insight.manualTitle">Manual Mode</h3>
-                    <p data-i18n="insight.manualText">Best for travelers who want to compare segments individually before committing the trip.</p>
+                    <p data-i18n="insight.manualText">Best for travelers who want to compare segments individually
+                        before committing the trip.</p>
                 </article>
                 <article class="insight-card">
                     <span>03</span>
                     <h3 data-i18n="insight.fallbackTitle">Smart fallback routing</h3>
-                    <p data-i18n="insight.fallbackText">When a destination is not a direct air hub, the planner can combine airport hub arrivals with
+                    <p data-i18n="insight.fallbackText">When a destination is not a direct air hub, the planner can
+                        combine airport hub arrivals with
                         train connections.</p>
                 </article>
             </div>
