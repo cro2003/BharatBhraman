@@ -28,6 +28,8 @@ _tls_insecure = os.environ.get('MONGO_TLS_INSECURE', 'false').lower() in ('1', '
 
 if _tls_insecure:
     client = MongoClient(MONGO_URL, tlsAllowInvalidCertificates=True)
+elif 'tls=false' in MONGO_URL.lower():
+    client = MongoClient(MONGO_URL)
 else:
     client = MongoClient(MONGO_URL, tlsCAFile=certifi.where())
 

@@ -14,3 +14,4 @@ from dotenv import load_dotenv
 load_dotenv()
 os.environ.setdefault("MONGO_DB_URL", "mongodb://localhost:27017/bharatbhraman_test")
 os.environ.setdefault("SECRET_KEY", "test-secret-key-not-for-production")
+os.environ.setdefault("GEMINI_PRO", "test-key-not-real")

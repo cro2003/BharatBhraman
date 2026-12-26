@@ -33,7 +33,7 @@ def create_app() -> Flask:
                 template_folder='../templates',
                 static_folder='../static')
 
-    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=2, x_proto=1)
 
     secret_key = os.environ.get('SECRET_KEY')
     if not secret_key:
@@ -82,7 +82,7 @@ def create_app() -> Flask:
         """Middleware to calculate performance metrics and log technical telemetry after each request."""
         if hasattr(g, 'start_time'):
             diff = float(time.time() - g.start_time) * 1000
-            if not request.path.startswith('/static'):
+            if not request.path.startswith('/static') and request.path != '/healthz':
                 log_api_request(
                     project_name="BharatBhraman",
                     endpoint=request.endpoint or request.path,

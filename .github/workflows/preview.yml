@@ -1,0 +1,118 @@
+name: preview
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled, closed]
+
+permissions: {}
+
+env:
+  NAME: bharatbhraman-pr-${{ github.event.number }}
+
+jobs:
+  up:
+    if: >-
+      github.event.action == 'labeled' && github.event.label.name == 'preview' ||
+      contains(fromJSON('["synchronize","reopened"]'), github.event.action) && contains(github.event.pull_request.labels.*.name, 'preview')
+    runs-on: [self-hosted, optplx]
+    concurrency: { group: "preview-${{ github.repository }}-${{ github.event.number }}" }
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Check the PR and free slots
+        env:
+          APP: bharatbhraman
+          PR: ${{ github.event.number }}
+          TOKEN: ${{ github.token }}
+          PULLS: ${{ github.api_url }}/repos/${{ github.repository }}/pulls
+        run: |
+          export DOCKER_HOST=$PREVIEW_DOCKER_HOST
+          [[ $NAME =~ ^[a-z0-9][a-z0-9-]*$ ]]
+          previews() { docker ps -a --format '{{.Label "com.docker.compose.project"}}' | grep -E -- '-pr-[0-9]+$' | sort -u; }
+          gone() {
+            local pr
+            pr=$(printf 'header = "Authorization: Bearer %s"\n' "$TOKEN" | curl -fsS --retry 3 -K - "$PULLS/$1") || return 1
+            jq -e '(.state == "open" and any(.labels[]; .name == "preview")) | not' <<<"$pr" >/dev/null
+          }
+          for p in $(previews | grep -E "^$APP-pr-[0-9]+$" || true); do
+            if gone "${p##*-}"; then echo "removing leftover $p"; docker compose -p "$p" down -v --remove-orphans; fi
+          done
+          others=$(previews | grep -vxF "$NAME" || true)
+          if gone "$PR"; then
+            echo "REFUSED=Not started: the PR was closed or the label was removed in the meantime." >> "$GITHUB_ENV"
+          elif [ "$(grep -c . <<<"$others")" -ge 2 ]; then
+            echo "REFUSED=Not started: 2 previews are already running (${others//$'\n'/, }). Remove the label from one, then add it here again." >> "$GITHUB_ENV"
+          fi
+
+      - name: Build
+        if: ${{ !env.REFUSED }}
+        run: |
+          docker buildx create --use --driver remote "$BUILDKIT_HOST"
+          docker buildx build --provenance=false --build-arg VERSION="pr-${{ github.event.number }}" -t "$NAME" -o "type=docker,dest=$RUNNER_TEMP/app.tar" .
+
+      - name: Start
+        id: start
+        if: ${{ !env.REFUSED }}
+        env:
+          PREVIEW_ENV: ${{ secrets.PREVIEW_ENV }}
+        run: |
+          sed -n 's/^[^=]*=\(..*\)/::add-mask::\1/p' <<<"$PREVIEW_ENV"
+          trap 'rm -f .env.preview.secret' EXIT
+          (umask 077; printf '%s\n' "$PREVIEW_ENV" > .env.preview.secret)
+          export DOCKER_HOST=$PREVIEW_DOCKER_HOST IMAGE=$NAME
+          exec 9</preview; flock -s -w 120 9
+          docker load -q -i "$RUNNER_TEMP/app.tar"
+          docker compose -p "$NAME" -f compose.preview.yml up -d --remove-orphans --wait --wait-timeout 120 ||
+            { docker compose -p "$NAME" -f compose.preview.yml logs --tail 50; exit 1; }
+
+      - name: Comment on the PR
+        if: ${{ !cancelled() }}
+        env:
+          TOKEN: ${{ github.token }}
+          STATE: ${{ steps.start.outcome }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          API: ${{ github.api_url }}/repos/${{ github.repository }}/issues
+          PR: ${{ github.event.number }}
+        run: |
+          case $STATE in
+            success) text="Preview: https://$NAME.preview.chiragrai.de (${SHA::7})" ;;
+            *) text=${REFUSED:-"Preview of ${SHA::7} failed to start: [log]($RUN)"} ;;
+          esac
+          api() { printf 'header = "Authorization: Bearer %s"\n' "$TOKEN" | curl -fsS --retry 3 -K - "$@"; }
+          api -d "$(jq -n --arg b "<!-- preview -->"$'\n'"$text" '{body:$b}')" -o /dev/null "$API/$PR/comments"
+          echo "$text" >> "$GITHUB_STEP_SUMMARY"
+          [ -z "$REFUSED" ]
+
+  down:
+    if: >-
+      github.event.action == 'unlabeled' && github.event.label.name == 'preview' ||
+      github.event.action == 'closed' && contains(github.event.pull_request.labels.*.name, 'preview')
+    runs-on: [self-hosted, optplx]
+    concurrency: { group: "preview-${{ github.repository }}-${{ github.event.number }}" }
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Remove the preview
+        run: |
+          export DOCKER_HOST=$PREVIEW_DOCKER_HOST
+          docker compose -p "$NAME" down -v --remove-orphans
+          docker image rm "$NAME" 2>/dev/null || true
+
+      - name: Update the comment
+        env:
+          TOKEN: ${{ github.token }}
+          API: ${{ github.api_url }}/repos/${{ github.repository }}/issues
+          PR: ${{ github.event.number }}
+        run: |
+          api() { printf 'header = "Authorization: Bearer %s"\n' "$TOKEN" | curl -fsS --retry 3 -K - "$@"; }
+          old=$(api "$API/$PR/comments?per_page=100" | jq -r '[.[]|select(.body|startswith("<!-- preview -->"))][-1].id // empty')
+          [ -n "$old" ] || exit 0
+          body=$(jq -n '{body:"<!-- preview -->\nPreview removed. Add the label `preview` to start it again."}')
+          api -X PATCH -d "$body" -o /dev/null "$API/comments/$old"
