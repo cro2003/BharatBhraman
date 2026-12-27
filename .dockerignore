@@ -10,10 +10,9 @@ venv
 .idea
 .vscode
 
-.env
+.env*
 *.env
 
-tests
 docs
 scripts
 .playwright-mcp

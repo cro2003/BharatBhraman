@@ -1,0 +1,11 @@
+name: preview
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled, closed]
+permissions: {}
+jobs:
+  preview:
+    uses: cro2003/ci-templates/.github/workflows/preview.yml@v1.4.0
+    permissions: { contents: read, pull-requests: write }
+    with: { app: bharatbhraman }
+    secrets: { PREVIEW_ENV: "${{ secrets.PREVIEW_ENV }}" }

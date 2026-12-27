@@ -1,7 +1,21 @@
+import pymongo
 from flask import Blueprint, render_template, request, session
-from ..database.connection import languages
+from pymongo.errors import PyMongoError
+
+from ..database.connection import client
+from ..utils.api_response import error, success
 
 core_bp = Blueprint('core', __name__)
+
+@core_bp.route('/healthz', methods=['GET'])
+def healthz():
+    """Reports readiness: 200 only when MongoDB answers a ping."""
+    try:
+        with pymongo.timeout(3):
+            client.admin.command('ping')
+    except PyMongoError:
+        return error("DB_UNAVAILABLE", "Database is unreachable", 503)
+    return success({"healthy": True})
 
 @core_bp.route('/', methods=['GET', 'POST'])
 def index():

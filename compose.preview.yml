@@ -1,0 +1,27 @@
+services:
+  app:
+    image: ${IMAGE}
+    env_file:
+      - .env.preview
+      - { path: .env.preview.secret, format: raw }
+    depends_on: { mongo: { condition: service_healthy } }
+    networks: { default: {}, preview: { aliases: ["${NAME}.internal"] } }
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      start_period: 30s
+      start_interval: 1s
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    pids_limit: 256
+    mem_limit: 512m
+  mongo:
+    image: mongo:7@sha256:2e7d41a1f44c2298ee549ab9be485f1e09fc80864b39d55b2a738d7bd8651208
+    command: ["--wiredTigerCacheSizeGB", "0.25"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      start_period: 30s
+      start_interval: 2s
+    mem_limit: 512m
+networks: { preview: { external: true } }

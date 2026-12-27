@@ -176,3 +176,4 @@ ISSUES.md
 # Internal coverage-sweep artifacts
 docs/coverage/
 /scripts/
+.env.preview.secret
